@@ -1,14 +1,11 @@
 # hast-util-sanitize
 
-[![Build][build-badge]][build]
-[![Coverage][coverage-badge]][coverage]
-[![Downloads][downloads-badge]][downloads]
-[![Size][size-badge]][size]
-[![Sponsors][sponsors-badge]][collective]
-[![Backers][backers-badge]][collective]
-[![Chat][chat-badge]][chat]
+[![Build][badge-build-image]][badge-build-url]
+[![Coverage][badge-coverage-image]][badge-coverage-url]
+[![Downloads][badge-downloads-image]][badge-downloads-url]
+[![Size][badge-size-image]][badge-size-url]
 
-[hast][] utility to make trees safe.
+[hast][github-hast] utility to make trees safe.
 
 ## Contents
 
@@ -17,10 +14,10 @@
 * [Install](#install)
 * [Use](#use)
 * [API](#api)
+  * [`Schema`](#schema)
   * [`defaultSchema`](#defaultschema)
   * [`sanitize(tree[, options])`](#sanitizetree-options)
-  * [`Schema`](#schema)
-* [Types](#types)
+* [Syntax tree](#syntax-tree)
 * [Compatibility](#compatibility)
 * [Security](#security)
 * [Related](#related)
@@ -31,29 +28,25 @@
 
 This package is a utility that can make a tree that potentially contains
 dangerous user content safe for use.
-It defaults to what GitHub does to clean unsafe markup, but you can change that.
+It defaults to what GitHub does to clean unsafe markup,
+but you can change that.
 
 ## When should I use this?
 
 This package is needed whenever you deal with potentially dangerous user
 content.
 
-The plugin [`rehype-sanitize`][rehype-sanitize] wraps this utility to also
-sanitize HTML at a higher-level (easier) abstraction.
+The plugin [`rehype-sanitize`][github-rehype-sanitize] wraps this utility to
+also sanitize HTML at a higher-level (easier) abstraction.
 
 ## Install
 
-This package is [ESM only][esm].
-In Node.js (version 16+), install with [npm][]:
+This package is [ESM only][github-gist-esm].
+In Node.js (version 16+),
+install with [npm][npmjs-install]:
 
 ```sh
 npm install hast-util-sanitize
-```
-
-In Deno with [`esm.sh`][esmsh]:
-
-```js
-import {sanitize} from 'https://esm.sh/hast-util-sanitize@5'
 ```
 
 In browsers with [`esm.sh`][esmsh]:
@@ -116,43 +109,24 @@ Safe:
 
 ## API
 
-This package exports the identifiers [`defaultSchema`][api-default-schema] and
+This package exports the identifiers
+[`defaultSchema`][api-default-schema] and
 [`sanitize`][api-sanitize].
 There is no default export.
-
-### `defaultSchema`
-
-Default schema ([`Schema`][api-schema]).
-
-Follows [GitHub][] style sanitation.
-
-### `sanitize(tree[, options])`
-
-Sanitize a tree.
-
-###### Parameters
-
-* `tree` ([`Node`][node])
-  — unsafe tree
-* `options` ([`Schema`][api-schema], default:
-  [`defaultSchema`][api-default-schema])
-  — configuration
-
-###### Returns
-
-New, safe tree ([`Node`][node]).
+It exports the additional [TypeScript][] type
+[`Schema`][api-schema].
 
 ### `Schema`
 
-Schema that defines what nodes and properties are allowed.
+Schema that defines what nodes and properties are allowed (TypeScript type).
 
-The default schema is [`defaultSchema`][api-default-schema], which follows how
-GitHub cleans.
-If any top-level key is missing in the given schema, the corresponding
-value of the default schema is used.
+The default schema is [`defaultSchema`][api-default-schema],
+which follows how GitHub cleans.
+If any top-level key is missing in the given schema,
+the corresponding value of the default schema is used.
 
-To extend the standard schema with a few changes, clone `defaultSchema`
-like so:
+To extend the standard schema with a few changes,
+clone `defaultSchema` like so:
 
 ```js
 import deepmerge from 'deepmerge'
@@ -216,22 +190,27 @@ ancestors: {
 
 ###### `attributes`
 
-Map of tag names to allowed [property names][name] (or attribute names)
+Map of tag names to allowed [property names][github-hast-property-name]
+(or attribute names)
 (`Record<string, Array<[string, ...Array<RegExp | boolean | number | string>] | string>`,
 default: `defaultSchema.attributes`).
 
 The special key `'*'` as a tag name defines property names allowed on all
 elements.
 
-The special value `'data*'` as a property name can be used to allow all `data`
-properties.
+The special value `'data*'` as a property name can be used to allow all
+`data` properties.
 
 For example:
 
 ```js
 attributes: {
   a: [
-    'ariaDescribedBy', 'ariaLabel', 'ariaLabelledBy', /* … */, 'href'
+    'ariaDescribedBy',
+    'ariaLabel',
+    'ariaLabelledBy',
+    // …
+    'href'
   ],
   // …
   '*': [
@@ -246,25 +225,30 @@ attributes: {
 }
 ```
 
-Instead of a single string in the array, which allows any property value for
-the field, you can use an array to allow several values.
-For example, `input: ['type']` allows `type` set to any value on `input`s.
+Instead of a single string in the array,
+which allows any property value for the field,
+you can use an array to allow several values.
+For example,
+`input: ['type']` allows `type` set to any value on `input`s.
 But `input: [['type', 'checkbox', 'radio']]` allows `type` when set to
 `'checkbox'` or `'radio'`.
 
-You can use regexes, so for example `span: [['className', /^hljs-/]]` allows
-any class that starts with `hljs-` on `span`s.
+You can use regexes,
+so for example `span: [['className', /^hljs-/]]` allows any class that
+starts with `hljs-` on `span`s.
 
-When comma- or space-separated values are used (such as `className`), each
-value in is checked individually.
-For example, to allow certain classes on `span`s for syntax highlighting, use
-`span: [['className', 'number', 'operator', 'token']]`.
-This will allow `'number'`, `'operator'`, and `'token'` classes, but drop
-others.
+When comma- or space-separated values are used (such as `className`),
+each value is checked individually.
+For example,
+to allow certain classes on `span`s for syntax highlighting,
+use `span: [['className', 'number', 'operator', 'token']]`.
+This will allow `'number'`, `'operator'`, and `'token'` classes,
+but drop others.
 
 ###### `clobber`
 
-List of [*property names*][name] (or attribute names) that clobber
+List of [property names][github-hast-property-name]
+(or attribute names) that clobber
 (`Array<string>`, default: `defaultSchema.clobber`).
 
 For example:
@@ -275,8 +259,8 @@ clobber: ['ariaDescribedBy', 'ariaLabelledBy', 'id', 'name']
 
 ###### `clobberPrefix`
 
-Prefix to use before clobbering properties (`string`, default:
-`defaultSchema.clobberPrefix`).
+Prefix to use before clobbering properties
+(`string`, default: `defaultSchema.clobberPrefix`).
 
 For example:
 
@@ -286,13 +270,16 @@ clobberPrefix: 'user-content-'
 
 ###### `protocols`
 
-Map of [*property names*][name] (or attribute names) to allowed protocols
+Map of [property names][github-hast-property-name]
+(or attribute names) to allowed protocols
 (`Record<string, Array<string>>`, default: `defaultSchema.protocols`).
 
-This defines URLs that are always allowed to have local URLs (relative to
-the current website, such as `this`, `#this`, `/this`, or `?this`), and
-only allowed to have remote URLs (such as `https://example.com`) if they
-use a known protocol.
+This defines URLs that are always allowed to have local URLs
+(relative to the current website,
+such as `this`, `#this`, `/this`, or `?this`),
+and only allowed to have remote URLs
+(such as `https://example.com`)
+if they use a known protocol.
 
 For example:
 
@@ -306,13 +293,13 @@ protocols: {
 
 ###### `required`
 
-Map of tag names to required [*property names*][name] (or attribute names) with
-a default value
+Map of tag names to required [property names][github-hast-property-name]
+(or attribute names) with a default value
 (`Record<string, Record<string, unknown>>`, default: `defaultSchema.required`).
 
 This defines properties that must be set.
-If a field does not exist (after the element was made safe), these will be
-added with the given value.
+If a field does not exist (after the element was made safe),
+these will be added with the given value.
 
 For example:
 
@@ -322,18 +309,20 @@ required: {
 }
 ```
 
-> 👉 **Note**: properties are first checked based on `schema.attributes`,
+> 👉 **Note**:
+> properties are first checked based on `schema.attributes`,
 > then on `schema.required`.
 > That means properties could be removed by `attributes` and then added
 > again with `required`.
 
 ###### `strip`
 
-List of tag names to strip from the tree (`Array<string>`, default:
-`defaultSchema.strip`).
+List of tag names to strip from the tree
+(`Array<string>`, default: `defaultSchema.strip`).
 
-By default, unsafe elements (those not in `schema.tagNames`) are replaced by
-what they contain.
+By default,
+unsafe elements (those not in `schema.tagNames`) are replaced by what they
+contain.
 This option can drop their contents.
 
 For example:
@@ -344,7 +333,8 @@ strip: ['script']
 
 ###### `tagNames`
 
-List of allowed tag names (`Array<string>`, default: `defaultSchema.tagNames`).
+List of allowed tag names
+(`Array<string>`, default: `defaultSchema.tagNames`).
 
 For example:
 
@@ -358,53 +348,84 @@ tagNames: [
 ]
 ```
 
-## Types
+### `defaultSchema`
 
-This package is fully typed with [TypeScript][].
-It exports the additional type [`Schema`][api-schema].
+Default schema ([`Schema`][api-schema]).
+
+Follows [GitHub][github-html-pipeline] style sanitation.
+
+### `sanitize(tree[, options])`
+
+Sanitize a tree.
+
+###### Parameters
+
+* `tree` ([`Node`][github-hast-nodes])
+  — unsafe tree
+* `options` ([`Schema`][api-schema], default:
+  [`defaultSchema`][api-default-schema])
+  — configuration
+
+###### Returns
+
+New, safe tree ([`Node`][github-hast-nodes]).
+
+## Syntax tree
+
+The syntax tree is [hast][github-hast].
 
 ## Compatibility
 
 Projects maintained by the unified collective are compatible with maintained
 versions of Node.js.
 
-When we cut a new major release, we drop support for unmaintained versions of
-Node.
-This means we try to keep the current release line, `hast-util-sanitize@^5`,
+When we cut a new major release,
+we drop support for unmaintained versions of Node.
+This means we try to keep the current release line,
+`hast-util-sanitize@5`,
 compatible with Node.js 16.
 
 ## Security
 
-By default, `hast-util-sanitize` will make everything safe to use.
-Assuming you understand that certain attributes (including a limited set of
-classes) can be generated by users, and you write your CSS (and JS)
-accordingly.
-When used incorrectly, deviating from the defaults can open you up to a
-[cross-site scripting (XSS)][xss] attack.
-For example, do not allow `script` or `style` elements: they are unsafe on their
-own, whatever else you allow.
+By default,
+`hast-util-sanitize` will make everything safe to use,
+assuming you understand that certain attributes
+(including a limited set of classes)
+can be generated by users,
+and you write your CSS (and JS) accordingly.
+When used incorrectly,
+deviating from the defaults can open you up to a
+[cross-site scripting (XSS)][wikipedia-xss] attack.
+For example,
+do not allow `script` or `style` elements:
+they are unsafe on their own,
+whatever else you allow.
 
-Use `hast-util-sanitize` after the last unsafe thing: everything after it could
-be unsafe (but is fine if you do trust it).
+Use `hast-util-sanitize` after the last unsafe thing:
+everything after it could be unsafe (but is fine if you do trust it).
 
 ## Related
 
-* [`rehype-sanitize`][rehype-sanitize]
+* [`rehype-sanitize`][github-rehype-sanitize]
   — rehype plugin
 
 ## Contribute
 
-See [`contributing.md`][contributing] in [`syntax-tree/.github`][health] for
-ways to get started.
-See [`support.md`][support] for ways to get help.
+See
+[`contributing.md`][health-contributing]
+in
+[`syntax-tree/.github`][health]
+for ways to get started.
+See [`support.md`][health-support] for ways to get help.
 
-This project has a [code of conduct][coc].
-By interacting with this repository, organization, or community you agree to
-abide by its terms.
+This project has a [code of conduct][health-coc].
+By interacting with this repository,
+organization,
+or community you agree to abide by its terms.
 
 ## License
 
-[MIT][license] © [Titus Wormer][author]
+[MIT][file-license] © [Titus Wormer][wooorm]
 
 <!-- Definitions -->
 
@@ -414,60 +435,50 @@ abide by its terms.
 
 [api-schema]: #schema
 
-[author]: https://wooorm.com
+[badge-build-image]: https://github.com/syntax-tree/hast-util-sanitize/workflows/main/badge.svg
 
-[backers-badge]: https://opencollective.com/unified/backers/badge.svg
+[badge-build-url]: https://github.com/syntax-tree/hast-util-sanitize/actions
 
-[build]: https://github.com/syntax-tree/hast-util-sanitize/actions
+[badge-coverage-image]: https://img.shields.io/codecov/c/github/syntax-tree/hast-util-sanitize.svg
 
-[build-badge]: https://github.com/syntax-tree/hast-util-sanitize/workflows/main/badge.svg
+[badge-coverage-url]: https://codecov.io/github/syntax-tree/hast-util-sanitize
 
-[chat]: https://github.com/syntax-tree/unist/discussions
+[badge-downloads-image]: https://img.shields.io/npm/dm/hast-util-sanitize.svg
 
-[chat-badge]: https://img.shields.io/badge/chat-discussions-success.svg
+[badge-downloads-url]: https://www.npmjs.com/package/hast-util-sanitize
 
-[coc]: https://github.com/syntax-tree/.github/blob/main/code-of-conduct.md
+[badge-size-image]: https://img.shields.io/bundlejs/size/hast-util-sanitize
 
-[collective]: https://opencollective.com/unified
-
-[contributing]: https://github.com/syntax-tree/.github/blob/main/contributing.md
-
-[coverage]: https://codecov.io/github/syntax-tree/hast-util-sanitize
-
-[coverage-badge]: https://img.shields.io/codecov/c/github/syntax-tree/hast-util-sanitize.svg
-
-[downloads]: https://www.npmjs.com/package/hast-util-sanitize
-
-[downloads-badge]: https://img.shields.io/npm/dm/hast-util-sanitize.svg
-
-[esm]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
+[badge-size-url]: https://bundlejs.com/?q=hast-util-sanitize
 
 [esmsh]: https://esm.sh
 
-[github]: https://github.com/gjtorikian/html-pipeline/blob/a2e02ac/lib/html_pipeline/sanitization_filter.rb
+[file-license]: license
 
-[hast]: https://github.com/syntax-tree/hast
+[github-gist-esm]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
+
+[github-hast]: https://github.com/syntax-tree/hast
+
+[github-hast-nodes]: https://github.com/syntax-tree/hast#nodes
+
+[github-hast-property-name]: https://github.com/syntax-tree/hast#propertyname
+
+[github-html-pipeline]: https://github.com/gjtorikian/html-pipeline/blob/a2e02ac/lib/html_pipeline/sanitization_filter.rb
+
+[github-rehype-sanitize]: https://github.com/rehypejs/rehype-sanitize
 
 [health]: https://github.com/syntax-tree/.github
 
-[license]: license
+[health-coc]: https://github.com/syntax-tree/.github/blob/main/code-of-conduct.md
 
-[name]: https://github.com/syntax-tree/hast#propertyname
+[health-contributing]: https://github.com/syntax-tree/.github/blob/main/contributing.md
 
-[node]: https://github.com/syntax-tree/hast#nodes
+[health-support]: https://github.com/syntax-tree/.github/blob/main/support.md
 
-[npm]: https://docs.npmjs.com/cli/install
-
-[rehype-sanitize]: https://github.com/rehypejs/rehype-sanitize
-
-[size]: https://bundlejs.com/?q=hast-util-sanitize
-
-[size-badge]: https://img.shields.io/badge/dynamic/json?label=minzipped%20size\&query=$.size.compressedSize\&url=https://deno.bundlejs.com/?q=hast-util-sanitize
-
-[sponsors-badge]: https://opencollective.com/unified/sponsors/badge.svg
-
-[support]: https://github.com/syntax-tree/.github/blob/main/support.md
+[npmjs-install]: https://docs.npmjs.com/cli/install
 
 [typescript]: https://www.typescriptlang.org
 
-[xss]: https://en.wikipedia.org/wiki/Cross-site_scripting
+[wikipedia-xss]: https://en.wikipedia.org/wiki/Cross-site_scripting
+
+[wooorm]: https://wooorm.com
