@@ -14,10 +14,10 @@ const schemaAttributes = defaultSchema.attributes
 const schemaClobber = defaultSchema.clobber
 const schemaTagNames = defaultSchema.tagNames
 
-assert(schemaAncestors, 'should have `defaultSchema.ancestors`')
-assert(schemaAttributes, 'should have `defaultSchema.attributes`')
-assert(schemaClobber, 'should have `defaultSchema.clobber`')
-assert(schemaTagNames, 'should have `defaultSchema.tagNames`')
+assert.ok(schemaAncestors, 'should have `defaultSchema.ancestors`')
+assert.ok(schemaAttributes, 'should have `defaultSchema.attributes`')
+assert.ok(schemaClobber, 'should have `defaultSchema.clobber`')
+assert.ok(schemaTagNames, 'should have `defaultSchema.tagNames`')
 
 const root = h()
 
@@ -129,7 +129,7 @@ visit(tree, function (node) {
       return
     }
 
-    assert(
+    assert.ok(
       schemaTagNames.includes(node.tagName),
       'tag name `' +
         node.tagName +
@@ -168,7 +168,7 @@ visit(tree, function (node) {
 
         propertyNamesSeen.add(property)
 
-        assert(
+        assert.ok(
           entries.has(property),
           'property `' +
             property +
@@ -182,7 +182,7 @@ visit(tree, function (node) {
         }
 
         if (value === 'user-content-x') {
-          assert(
+          assert.ok(
             schemaClobber.includes(property),
             'property `' +
               property +
@@ -248,7 +248,7 @@ for (const name of schemaTagNames) {
   // Not normally allowed when manually authoring markdown.
   if (name === 'input') continue
 
-  assert(
+  assert.ok(
     tagNamesSeen.has(name),
     'tag name `' + name + '` was not found in GH response'
   )
@@ -260,7 +260,7 @@ for (const name of schemaPropertyNames) {
   // Used by us for inputs.
   if (name === 'type') continue
 
-  assert(
+  assert.ok(
     propertyNamesSeen.has(name),
     'property name `' + name + '` was not found in GH response'
   )

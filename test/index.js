@@ -1,3 +1,7 @@
+/**
+ * @import {PropertyDefinition} from '../lib/index.js'
+ */
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import deepmerge from 'deepmerge'
@@ -10,8 +14,8 @@ const own = {}.hasOwnProperty
 
 test('sanitize()', async function (t) {
   await t.test('check', async function () {
-    const attributes = defaultSchema.attributes
-    assert(attributes)
+    const {attributes} = defaultSchema
+    assert.ok(attributes)
 
     const generic = new Set(
       attributes['*'].map((d) => (typeof d === 'string' ? d : d[0]))
@@ -19,13 +23,15 @@ test('sanitize()', async function (t) {
 
     for (const tagName in attributes) {
       if (tagName !== '*' && Object.hasOwn(attributes, tagName)) {
+        /** @type {Array<PropertyDefinition>} */
         const allowed = attributes[tagName]
 
         for (const attribute of allowed) {
           const name = typeof attribute === 'string' ? attribute : attribute[0]
 
-          assert(
-            generic.has(name) === false,
+          assert.equal(
+            generic.has(name),
+            false,
             'unexpected attribute `' +
               name +
               '` in both `*` and `' +
@@ -985,8 +991,13 @@ function toString() {
  * Test `valid` and `invalid` `url`s in `property` on `tagName`.
  *
  * @param {string} tagName
+ *   Tag name.
  * @param {string} property
+ *   Property name.
  * @param {{valid: Record<string, string>, invalid: Record<string, string>}} all
+ *   Names to valid and invalid URLs.
+ * @returns {undefined}
+ *   Nothing.
  */
 function testAllUrls(tagName, property, all) {
   testUrls(tagName, property, all.valid, true)
@@ -997,9 +1008,15 @@ function testAllUrls(tagName, property, all) {
  * Test `valid` `url`s in `property` on `tagName`.
  *
  * @param {string} tagName
+ *   Tag name.
  * @param {string} property
+ *   Property name.
  * @param {Record<string, string>} urls
+ *   Names to URLs.
  * @param {boolean} valid
+ *   Whether the URLs are valid.
+ * @returns {undefined}
+ *   Nothing.
  */
 function testUrls(tagName, property, urls, valid) {
   /** @type {string} */

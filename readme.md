@@ -389,7 +389,7 @@ be unsafe (but is fine if you do trust it).
 
 ## Related
 
-* [`rehype-sanitize`](https://github.com/rehypejs/rehype-sanitize)
+* [`rehype-sanitize`][rehype-sanitize]
   — rehype plugin
 
 ## Contribute
@@ -408,66 +408,66 @@ abide by its terms.
 
 <!-- Definitions -->
 
-[build-badge]: https://github.com/syntax-tree/hast-util-sanitize/workflows/main/badge.svg
-
-[build]: https://github.com/syntax-tree/hast-util-sanitize/actions
-
-[coverage-badge]: https://img.shields.io/codecov/c/github/syntax-tree/hast-util-sanitize.svg
-
-[coverage]: https://codecov.io/github/syntax-tree/hast-util-sanitize
-
-[downloads-badge]: https://img.shields.io/npm/dm/hast-util-sanitize.svg
-
-[downloads]: https://www.npmjs.com/package/hast-util-sanitize
-
-[size-badge]: https://img.shields.io/badge/dynamic/json?label=minzipped%20size\&query=$.size.compressedSize\&url=https://deno.bundlejs.com/?q=hast-util-sanitize
-
-[size]: https://bundlejs.com/?q=hast-util-sanitize
-
-[sponsors-badge]: https://opencollective.com/unified/sponsors/badge.svg
-
-[backers-badge]: https://opencollective.com/unified/backers/badge.svg
-
-[collective]: https://opencollective.com/unified
-
-[chat-badge]: https://img.shields.io/badge/chat-discussions-success.svg
-
-[chat]: https://github.com/syntax-tree/unist/discussions
-
-[npm]: https://docs.npmjs.com/cli/install
-
-[esm]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
-
-[esmsh]: https://esm.sh
-
-[typescript]: https://www.typescriptlang.org
-
-[license]: license
-
-[author]: https://wooorm.com
-
-[health]: https://github.com/syntax-tree/.github
-
-[contributing]: https://github.com/syntax-tree/.github/blob/main/contributing.md
-
-[support]: https://github.com/syntax-tree/.github/blob/main/support.md
-
-[coc]: https://github.com/syntax-tree/.github/blob/main/code-of-conduct.md
-
-[hast]: https://github.com/syntax-tree/hast
-
-[node]: https://github.com/syntax-tree/hast#nodes
-
-[name]: https://github.com/syntax-tree/hast#propertyname
-
-[github]: https://github.com/gjtorikian/html-pipeline/blob/a2e02ac/lib/html_pipeline/sanitization_filter.rb
-
-[xss]: https://en.wikipedia.org/wiki/Cross-site_scripting
-
-[rehype-sanitize]: https://github.com/rehypejs/rehype-sanitize
-
 [api-default-schema]: #defaultschema
 
 [api-sanitize]: #sanitizetree-options
 
 [api-schema]: #schema
+
+[author]: https://wooorm.com
+
+[backers-badge]: https://opencollective.com/unified/backers/badge.svg
+
+[build]: https://github.com/syntax-tree/hast-util-sanitize/actions
+
+[build-badge]: https://github.com/syntax-tree/hast-util-sanitize/workflows/main/badge.svg
+
+[chat]: https://github.com/syntax-tree/unist/discussions
+
+[chat-badge]: https://img.shields.io/badge/chat-discussions-success.svg
+
+[coc]: https://github.com/syntax-tree/.github/blob/main/code-of-conduct.md
+
+[collective]: https://opencollective.com/unified
+
+[contributing]: https://github.com/syntax-tree/.github/blob/main/contributing.md
+
+[coverage]: https://codecov.io/github/syntax-tree/hast-util-sanitize
+
+[coverage-badge]: https://img.shields.io/codecov/c/github/syntax-tree/hast-util-sanitize.svg
+
+[downloads]: https://www.npmjs.com/package/hast-util-sanitize
+
+[downloads-badge]: https://img.shields.io/npm/dm/hast-util-sanitize.svg
+
+[esm]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
+
+[esmsh]: https://esm.sh
+
+[github]: https://github.com/gjtorikian/html-pipeline/blob/a2e02ac/lib/html_pipeline/sanitization_filter.rb
+
+[hast]: https://github.com/syntax-tree/hast
+
+[health]: https://github.com/syntax-tree/.github
+
+[license]: license
+
+[name]: https://github.com/syntax-tree/hast#propertyname
+
+[node]: https://github.com/syntax-tree/hast#nodes
+
+[npm]: https://docs.npmjs.com/cli/install
+
+[rehype-sanitize]: https://github.com/rehypejs/rehype-sanitize
+
+[size]: https://bundlejs.com/?q=hast-util-sanitize
+
+[size-badge]: https://img.shields.io/badge/dynamic/json?label=minzipped%20size\&query=$.size.compressedSize\&url=https://deno.bundlejs.com/?q=hast-util-sanitize
+
+[sponsors-badge]: https://opencollective.com/unified/sponsors/badge.svg
+
+[support]: https://github.com/syntax-tree/.github/blob/main/support.md
+
+[typescript]: https://www.typescriptlang.org
+
+[xss]: https://en.wikipedia.org/wiki/Cross-site_scripting
