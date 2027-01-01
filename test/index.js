@@ -477,6 +477,7 @@ test('`element`', async function (t) {
       sanitize({
         type: 'element',
         tagName: 'img',
+        // @ts-expect-error: check how `null` is handled.
         properties: {alt: null},
         children: []
       }),
