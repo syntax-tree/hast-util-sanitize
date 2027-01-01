@@ -326,6 +326,127 @@ test('`element`', async function (t) {
     assert.deepEqual(sanitize(h('div', {dataFoo: 'bar'})), h('div'))
   })
 
+  await t.test('should keep names that are allowed as is', async function () {
+    assert.deepEqual(
+      sanitize(
+        {
+          type: 'element',
+          tagName: 'mi',
+          properties: {mathvariant: 'normal'},
+          children: []
+        },
+        {attributes: {mi: ['mathvariant']}, tagNames: ['mi']}
+      ),
+      {
+        type: 'element',
+        tagName: 'mi',
+        properties: {mathvariant: 'normal'},
+        children: []
+      }
+    )
+  })
+
+  await t.test(
+    'should support attribute names in `attributes`',
+    async function () {
+      assert.deepEqual(
+        sanitize(h('div', {className: ['a', 'b']}), {
+          attributes: {div: [['class', 'a']]}
+        }),
+        h('div', {className: ['a']})
+      )
+    }
+  )
+
+  await t.test(
+    'should support data attribute names in `attributes`',
+    async function () {
+      assert.deepEqual(
+        sanitize(h('div', {dataFooBar: 'a'}), {
+          attributes: {div: ['data-foo-bar']}
+        }),
+        h('div', {dataFooBar: 'a'})
+      )
+    }
+  )
+
+  await t.test(
+    'should support MathML attribute names in `attributes`',
+    async function () {
+      assert.deepEqual(
+        sanitize(h('mi', {mathVariant: 'normal'}), {
+          attributes: {mi: ['mathvariant']},
+          tagNames: ['mi']
+        }),
+        h('mi', {mathVariant: 'normal'})
+      )
+    }
+  )
+
+  await t.test(
+    'should support SVG attribute names in `attributes`',
+    async function () {
+      assert.deepEqual(
+        sanitize(s('text', {fontFamily: 'a'}), {
+          attributes: {text: ['font-family']},
+          tagNames: ['text']
+        }),
+        s('text', {fontFamily: 'a'})
+      )
+    }
+  )
+
+  await t.test(
+    'should support attribute names in `clobber`',
+    async function () {
+      assert.deepEqual(
+        sanitize(h('div', {ariaDescribedBy: ['a']}), {
+          attributes: {div: ['ariaDescribedBy']},
+          clobber: ['aria-describedby']
+        }),
+        h('div', {ariaDescribedBy: ['user-content-a']})
+      )
+    }
+  )
+
+  await t.test(
+    'should support attribute names in `protocols`',
+    async function () {
+      assert.deepEqual(
+        sanitize(s('a', {xLinkHref: 'javascript:alert(1)'}), {
+          attributes: {a: ['xLinkHref']},
+          protocols: {'xlink:href': ['https']}
+        }),
+        s('a')
+      )
+    }
+  )
+
+  await t.test(
+    'should support attribute names in `required`',
+    async function () {
+      assert.deepEqual(sanitize(h('div'), {required: {div: {class: 'a'}}}), {
+        type: 'element',
+        tagName: 'div',
+        properties: {className: 'a'},
+        children: []
+      })
+    }
+  )
+
+  await t.test(
+    'should not override properties with attribute names in `required`',
+    async function () {
+      assert.deepEqual(
+        sanitize(h('div', {className: ['a']}), {
+          attributes: {div: ['className']},
+          required: {div: {class: 'b'}}
+        }),
+        h('div', {className: ['a']})
+      )
+    }
+  )
+
   await t.test('should allow `data*`', async function () {
     assert.deepEqual(
       sanitize(

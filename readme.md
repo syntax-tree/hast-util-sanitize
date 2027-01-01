@@ -216,7 +216,7 @@ ancestors: {
 
 ###### `attributes`
 
-Map of tag names to allowed [property names][name]
+Map of tag names to allowed [property names][name] (or attribute names)
 (`Record<string, Array<[string, ...Array<RegExp | boolean | number | string>] | string>`,
 default: `defaultSchema.attributes`).
 
@@ -264,8 +264,8 @@ others.
 
 ###### `clobber`
 
-List of [*property names*][name] that clobber (`Array<string>`, default:
-`defaultSchema.clobber`).
+List of [*property names*][name] (or attribute names) that clobber
+(`Array<string>`, default: `defaultSchema.clobber`).
 
 For example:
 
@@ -286,7 +286,7 @@ clobberPrefix: 'user-content-'
 
 ###### `protocols`
 
-Map of [*property names*][name] to allowed protocols
+Map of [*property names*][name] (or attribute names) to allowed protocols
 (`Record<string, Array<string>>`, default: `defaultSchema.protocols`).
 
 This defines URLs that are always allowed to have local URLs (relative to
@@ -306,7 +306,8 @@ protocols: {
 
 ###### `required`
 
-Map of tag names to required [*property names*][name] with a default value
+Map of tag names to required [*property names*][name] (or attribute names) with
+a default value
 (`Record<string, Record<string, unknown>>`, default: `defaultSchema.required`).
 
 This defines properties that must be set.
