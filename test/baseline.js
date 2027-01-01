@@ -1,5 +1,10 @@
+/**
+ * @import {Root} from 'hast'
+ */
+
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
+import process from 'node:process'
 import {ariaAttributes} from 'aria-attributes'
 import {h} from 'hastscript'
 import {fromHtml} from 'hast-util-from-html'
@@ -24,7 +29,7 @@ const root = h()
 root.children.push({
   type: 'comment',
   value:
-    'This file is generated. Did it change? Please paste it into a Gist on GH, and copy/paste the inside of GHs `<article>` into `github.html`.'
+    'This file is generated. Did it change? Please paste it into a markdown (`.md`) Gist on GH, copy/paste GHs `<article>` into `github.html`, and run this script again.'
 })
 
 /** @type {Set<string>} */
@@ -56,8 +61,11 @@ for (const name of htmlTagNames) {
   /** @type {Record<string, string>} */
   const properties_ = {}
 
-  for (const attribute of allAttributes) {
-    properties_[attribute] = 'x'
+  // Attributes on other elements are useless, and GH does not render big files.
+  if (schemaTagNames.includes(name)) {
+    for (const attribute of allAttributes) {
+      properties_[attribute] = 'x'
+    }
   }
 
   delete properties_.type
@@ -112,6 +120,10 @@ const githubReferenceHtml = String(
 
 const tree = fromHtml(githubReferenceHtml, {fragment: true})
 
+normalize(tree)
+
+await fs.writeFile(new URL('github.html', import.meta.url), toHtml(tree))
+
 /** @type {Set<string>} */
 const tagNamesSeen = new Set()
 /** @type {Set<string>} */
@@ -124,12 +136,7 @@ const schemaPropertyNames = Object.values(schemaAttributes)
 
 visit(tree, function (node) {
   if (node.type === 'element') {
-    // Ignore this custom element they use to wrap `<picture>`.
-    if (node.tagName === 'themed-picture') {
-      return
-    }
-
-    assert.ok(
+    check(
       schemaTagNames.includes(node.tagName),
       'tag name `' +
         node.tagName +
@@ -152,23 +159,16 @@ visit(tree, function (node) {
 
     for (property in node.properties) {
       if (Object.hasOwn(node.properties, property)) {
-        let value = node.properties[property]
-
-        if (property === 'dir' && value === 'auto') {
-          continue
-        }
-
-        if (
-          node.tagName === 'img' &&
-          property === 'style' &&
-          value === 'max-width: 100%;'
-        ) {
-          continue
-        }
-
         propertyNamesSeen.add(property)
 
-        assert.ok(
+        // Allowed on all elements by GH, but only on `input` by us.
+        if (property === 'disabled') {
+          continue
+        }
+
+        let value = node.properties[property]
+
+        check(
           entries.has(property),
           'property `' +
             property +
@@ -182,7 +182,7 @@ visit(tree, function (node) {
         }
 
         if (value === 'user-content-x') {
-          assert.ok(
+          check(
             schemaClobber.includes(property),
             'property `' +
               property +
@@ -199,23 +199,10 @@ visit(tree, function (node) {
           value === 'x' ||
           // Value GH sets it to with a clobber prefix.
           value === 'user-content-x' ||
-          // Wrapper for images.
-          (node.tagName === 'a' &&
-            property === 'target' &&
-            value === '_blank') ||
-          (node.tagName === 'a' &&
-            property === 'rel' &&
-            value === 'noopener') ||
           // Footnotes.
           (node.tagName === 'a' &&
             property === 'ariaDescribedBy' &&
             value === 'footnote-label') ||
-          (node.tagName === 'a' &&
-            property === 'href' &&
-            String(value).startsWith('x-')) ||
-          (node.tagName === 'a' &&
-            property === 'id' &&
-            String(value).startsWith('user-content-x-')) ||
           (node.tagName === 'a' &&
             property === 'className' &&
             value === 'data-footnote-backref') ||
@@ -248,20 +235,106 @@ for (const name of schemaTagNames) {
   // Not normally allowed when manually authoring markdown.
   if (name === 'input') continue
 
-  assert.ok(
+  check(
     tagNamesSeen.has(name),
     'tag name `' + name + '` was not found in GH response'
   )
 }
 
 for (const name of schemaPropertyNames) {
+  // No longer allowed by GH, but still by us.
+  if (name === 'border') continue
   // Used by us for task lists.
   if (name === 'className') continue
   // Used by us for inputs.
   if (name === 'type') continue
 
-  assert.ok(
+  check(
     propertyNamesSeen.has(name),
     'property name `' + name + '` was not found in GH response'
   )
+}
+
+/**
+ * Report a problem, and go on.
+ *
+ * @param {boolean} ok
+ *   Whether things are fine.
+ * @param {string} message
+ *   Message.
+ * @returns {undefined}
+ *   Nothing.
+ */
+function check(ok, message) {
+  if (!ok) {
+    console.error(message)
+    process.exitCode = 1
+  }
+}
+
+/**
+ * Remove things that GH adds after sanitizing.
+ *
+ * @param {Root} tree
+ *   Tree of GH response.
+ * @returns {undefined}
+ *   Nothing.
+ */
+function normalize(tree) {
+  visit(tree, 'element', function (node, index, parent) {
+    if (!parent || index === undefined) return
+
+    const {properties} = node
+    const className = Array.isArray(properties.className)
+      ? properties.className
+      : []
+
+    // Permalinks in headings.
+    if (className.includes('anchor')) {
+      parent.children.splice(index, 1)
+      return index
+    }
+
+    if (
+      node.tagName === 'article' ||
+      // Custom elements, such as around `<picture>` and `<table>`.
+      node.tagName.includes('-') ||
+      // Around headings.
+      className.includes('markdown-heading') ||
+      // Around images.
+      properties.target === '_blank'
+    ) {
+      parent.children.splice(index, 1, ...node.children)
+      return index
+    }
+
+    if (
+      // On headings.
+      className.includes('heading-element') ||
+      // On `<code>` and `<pre>`.
+      className.includes('notranslate')
+    ) {
+      delete properties.className
+    }
+
+    if (properties.dir === 'auto') delete properties.dir
+    if (properties.role === 'table') delete properties.role
+
+    if (node.tagName === 'img') {
+      delete properties.dataCanonicalSrc
+      delete properties.style
+    }
+
+    for (const key of ['href', 'id', 'src']) {
+      const value = properties[key]
+
+      if (typeof value === 'string') {
+        properties[key] = value
+          // Relative links, which point to the gist.
+          .replace(/^\/[^/]+\/[\da-f]+#(?:user-content-)?file-/, '')
+          // Hashes in footnotes, which are different each time.
+          .replace(/-[\da-f]{32}$/, '')
+      }
+    }
+  })
 }
